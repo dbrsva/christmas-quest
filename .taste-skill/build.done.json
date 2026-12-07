@@ -1,0 +1,11 @@
+{
+ "page": "dist/index.html",
+ "url": null,
+ "root": "dist",
+ "kind": "gaming",
+ "category": "Новогодний адвент-квест",
+ "primary": "Открыть календарь",
+ "rounds": 3,
+ "start": "2026-12-05T06:51:45.787Z",
+ "by": "gate.mjs --start"
+}

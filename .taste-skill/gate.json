@@ -1,0 +1,103 @@
+{
+ "start": "2026-12-07T05:35:02.916Z",
+ "round": 2,
+ "idle": 0,
+ "errors": 1,
+ "status": "error",
+ "history": [
+  {
+   "at": "2026-12-07T05:45:51.264Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 8,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-07T05:51:57.062Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 1,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-07T05:55:16.732Z",
+   "mode": "manual",
+   "status": "error",
+   "fails": 0,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "dist/index.html",
+  "url": null,
+  "root": "dist",
+  "kind": "gaming",
+  "category": "Новогодний квест",
+  "primary": "Начать",
+  "rounds": 3,
+  "start": "2026-12-07T05:35:02.916Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "eaa66caaf9b491cc:cd0d4cc3",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "109593e85600ef3f",
+ "page": "dist/index.html",
+ "found": {
+  "fails": [],
+  "warns": [
+   {
+    "check": "copy-headline",
+    "where": "h1#screen-title \"Новогодний квест\"",
+    "msg": "\"Новогодний квест\": no category known to check it against (pass --category, or write the <title> as \"Name: what it is for whom\")",
+    "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "empty-area",
+    "where": "main#top > section.screen.hero \"Новогодний квест\"",
+    "msg": "38% of the section is empty: 96px above its first content, 128px under its last (img.portrait-elf), 14% beside content that covers under half the container, in its 900px of rows (WARN over 35%, FAIL over 50%)",
+    "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "skip-link",
+    "where": "div#root > a.skip-link \"К содержанию\"",
+    "msg": "the first Tab stop is \"К содержанию\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+    "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [
+   "the copy (the page showed no <main>, <section> or <h1> to lint)",
+   "check.mjs could not run (exit 2: (node:28228) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 listening listeners added to [Server]. MaxListeners is 10. Use emitter.)"
+  ],
+  "seconds": {
+   "consistency": 0,
+   "layout": 0
+  }
+ },
+ "open": [],
+ "waived": [],
+ "warnCount": 3,
+ "at": "2026-12-07T05:55:16.732Z",
+ "note": "the copy (the page showed no <main>, <section> or <h1> to lint); check.mjs could not run (exit 2: (node:28228) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 listening listeners added to [Server]. MaxListeners is 10. Use emitter.)"
+}
