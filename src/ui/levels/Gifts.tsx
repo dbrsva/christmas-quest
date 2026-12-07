@@ -12,6 +12,11 @@ function basketPosition(x: number) {
   return Math.max(margin, Math.min(field.width - margin, x));
 }
 
+function basketAt(canvas: HTMLCanvasElement, clientX: number) {
+  const { left, width } = canvas.getBoundingClientRect();
+  return basketPosition((clientX - left) / width * field.width);
+}
+
 function makeItem(difficulty: number): FallingItem {
   const random = Math.random();
   const penalty = .19 + .22 * difficulty;
@@ -30,11 +35,12 @@ export default function Gifts({ onWin }: { onWin: () => void }) {
   const running = useRef(false);
   const basket = useRef(center);
   const keys = useRef(new Set<string>());
-  const pointer = useRef<number | null>(null);
+  const activeTouch = useRef<number | null>(null);
 
   useEffect(() => {
-    const context = canvas.current?.getContext('2d');
-    if (!context) return;
+    const surface = canvas.current;
+    const context = surface?.getContext('2d');
+    if (!surface || !context) return;
     context.setTransform(2, 0, 0, 2, 0, 0);
     art.current = giftArt.map(path => {
       const image = new Image();
@@ -42,8 +48,33 @@ export default function Gifts({ onWin }: { onWin: () => void }) {
       return image;
     });
     drawField(context, center, [], art.current, null, 0);
+
+    const trackTouch = (event: TouchEvent) => {
+      if (!running.current) return;
+      if (event.cancelable) event.preventDefault();
+      const contact = activeTouch.current === null && event.type === 'touchstart'
+        ? event.changedTouches.item(0)
+        : Array.from(event.changedTouches).find(touch => touch.identifier === activeTouch.current);
+      if (!contact) return;
+      activeTouch.current = contact.identifier;
+      basket.current = basketAt(surface, contact.clientX);
+    };
+
+    function releaseTouch(event: TouchEvent) {
+      if (Array.from(event.changedTouches).some(touch => touch.identifier === activeTouch.current)) activeTouch.current = null;
+    }
+
+    surface.addEventListener('touchstart', trackTouch, { passive: false });
+    surface.addEventListener('touchmove', trackTouch, { passive: false });
+    surface.addEventListener('touchend', releaseTouch);
+    surface.addEventListener('touchcancel', releaseTouch);
     return () => {
       running.current = false;
+      activeTouch.current = null;
+      surface.removeEventListener('touchstart', trackTouch);
+      surface.removeEventListener('touchmove', trackTouch);
+      surface.removeEventListener('touchend', releaseTouch);
+      surface.removeEventListener('touchcancel', releaseTouch);
       window.cancelAnimationFrame(frame.current);
     };
   }, []);
@@ -61,6 +92,7 @@ export default function Gifts({ onWin }: { onWin: () => void }) {
     let mark: CatchMark | null = null;
     running.current = true;
     basket.current = center;
+    activeTouch.current = null;
     keys.current.clear();
     setStatus('running');
     setScore(0);
@@ -121,9 +153,7 @@ export default function Gifts({ onWin }: { onWin: () => void }) {
   }
 
   function move(event: PointerEvent<HTMLCanvasElement>) {
-    if (!running.current) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    basket.current = basketPosition((event.clientX - bounds.left) / bounds.width * field.width);
+    if (running.current) basket.current = basketAt(event.currentTarget, event.clientX);
   }
 
   function key(event: KeyboardEvent<HTMLCanvasElement>) {
@@ -137,17 +167,16 @@ export default function Gifts({ onWin }: { onWin: () => void }) {
     <div className="game gifts-game">
       <h1 id="screen-title" tabIndex={-1}>Подарки</h1>
       <Score label="Очки" score={score} target={target} seconds={time} />
-      <div className="gift-board play-surface">
+      <div className="gift-board play-surface" data-playing={status === 'running' || undefined}>
         <canvas width={field.width * 2} height={field.height * 2} ref={canvas} tabIndex={0}
           aria-label="Игровое поле. Перемещай коробку пальцем или стрелками."
           onPointerDown={event => {
-            if (!event.isPrimary || event.button !== 0 || !running.current) return;
-            pointer.current = event.pointerId;
+            if (event.pointerType === 'touch' || !event.isPrimary || event.button !== 0 || !running.current) return;
             event.currentTarget.setPointerCapture(event.pointerId);
             move(event);
           }} onPointerMove={event => {
-            if (event.pointerType === 'mouse' || event.pointerId === pointer.current) move(event);
-          }} onLostPointerCapture={() => { pointer.current = null; }} onKeyDown={key} onKeyUp={key}
+            if (event.pointerType === 'mouse' || (event.pointerType === 'pen' && event.buttons === 1)) move(event);
+          }} onKeyDown={key} onKeyUp={key}
           onBlur={() => keys.current.clear()} />
         {(status === 'ready' || status === 'lost') && (
           <div className="game-overlay">
